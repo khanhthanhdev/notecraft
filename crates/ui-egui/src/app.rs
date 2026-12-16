@@ -6578,7 +6578,8 @@ impl NoteCraftApp {
     }
 
     /// The page a drop from another app is for: the open page, while it has the window. Over the
-    /// File screen or a dialog, which own the window's input, a drop goes nowhere.
+    /// File screen or a dialog, Customize the Ribbon and the Pencil Case among them, which own the
+    /// window's input, a drop goes nowhere.
     #[cfg(any(target_os = "android", test))]
     fn android_drop_target(&self) -> Option<PathBuf> {
         let page_has_input = self.dialog.is_none()
@@ -6587,6 +6588,8 @@ impl NoteCraftApp {
             && self.custom_tags.is_none()
             && self.reader.is_none()
             && self.crop.is_none()
+            && self.customizing.is_none()
+            && !self.pencil_customizing
             && !self.show_source
             && !self.compact_list_fills()
             && !(self.compact && (self.tags_pane.is_some() || self.templates_pane.is_some()));
@@ -24137,6 +24140,7 @@ mod keep_boxes_tests {
             "file screen after landing",
             "compact list after landing",
             "reader after landing",
+            "customize pencil case after landing",
         ] {
             let (t, page, mut h) = two_boxes(true, "android-drop-not-writable");
             let mut target = Some(page.clone());
@@ -24164,6 +24168,11 @@ mod keep_boxes_tests {
                     h.state_mut().reader = Some(crate::reader::Reader::new("Reader", &[], false));
                     assert_eq!(h.state().android_drop_target(), None);
                 }
+                // Its own modal dialog, outside the flags of the other dialogs.
+                "customize pencil case after landing" => {
+                    h.state_mut().pencil_customizing = true;
+                    assert_eq!(h.state().android_drop_target(), None);
+                }
                 _ => {
                     h.state_mut().backstage = Some("Info");
                     target = h.state().android_drop_target();
@@ -24179,7 +24188,11 @@ mod keep_boxes_tests {
             assert_eq!(notecraft_store::assets::list(&page), folder, "{case}: nothing was copied into the page's folder");
             let said = match case {
                 "locked" | "unknown markup" => crate::tl_id!("ui.page_is_read_only"),
-                "page changed" | "file screen after landing" | "compact list after landing" | "reader after landing" => {
+                "page changed"
+                | "file screen after landing"
+                | "compact list after landing"
+                | "reader after landing"
+                | "customize pencil case after landing" => {
                     crate::tl_id!("ui.attach_page_changed")
                 }
                 _ => crate::tl_id!("ui.open_a_page_first_then_drop_files_onto_it"),

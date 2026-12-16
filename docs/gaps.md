@@ -68,7 +68,9 @@ built by the Packaging workflow. What it does not do yet, each said in the windo
 - **Pictures can be dragged in from other apps**, such as a screenshot's preview or a picture
   in a browser or gallery, on a tablet's split screen or in a floating window. They go in after
   the caret's line. The egui app and the Kotlin app both take them. Only pictures of the kinds
-  the page shows (PNG, JPEG, GIF, WebP, BMP, SVG, JPEG XL) go in; dropped text or any other file
+  the page shows (PNG, JPEG, GIF, WebP, BMP, SVG, JPEG XL; the Kotlin app may show a JPEG XL
+  picture as a placeholder where Android's decoder cannot read it, which was not tried) go in;
+  dropped text or any other file
   says "Only pictures can be dropped here from other apps for now." The egui app knows a picture
   by its name's extension, or else its type, so a file of another kind named like a picture goes
   in as one. The Kotlin app knows one only by its type, so a picture whose source gives it no
